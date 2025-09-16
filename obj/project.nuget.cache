@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "7VEpsyrYFeE=",
+  "success": true,
+  "projectFilePath": "/home/john/Documents/Aviato/Aviato/Aviato.csproj",
+  "expectedPackageFiles": [
+    "/home/john/.nuget/packages/microsoft.aspnetcore.app.ref/9.0.8/microsoft.aspnetcore.app.ref.9.0.8.nupkg.sha512"
+  ],
+  "logs": []
+}
