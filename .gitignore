@@ -1,0 +1,21 @@
+## --- Build artifacts
+
+.env
+bin/
+obj/
+[Bb]uild/
+[Ll]ogs/
+*.log
+
+## --- ASP.NET Core config
+
+appsettings*.json
+secrets.json
+
+
+
+## --- Environment & secrets
+# If you store dev secrets in files, ignore them:
+.env
+.env.*
+secrets.json
