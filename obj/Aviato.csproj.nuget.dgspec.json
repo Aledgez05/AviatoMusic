@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "/home/john/Documents/Aviato/Aviato/Aviato.csproj": {}
+    "/home/john/Documents/Code/Aviato/Aviato.csproj": {}
   },
   "projects": {
-    "/home/john/Documents/Aviato/Aviato/Aviato.csproj": {
+    "/home/john/Documents/Code/Aviato/Aviato.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/home/john/Documents/Aviato/Aviato/Aviato.csproj",
+        "projectUniqueName": "/home/john/Documents/Code/Aviato/Aviato.csproj",
         "projectName": "Aviato",
-        "projectPath": "/home/john/Documents/Aviato/Aviato/Aviato.csproj",
+        "projectPath": "/home/john/Documents/Code/Aviato/Aviato.csproj",
         "packagesPath": "/home/john/.nuget/packages/",
-        "outputPath": "/home/john/Documents/Aviato/Aviato/obj/",
+        "outputPath": "/home/john/Documents/Code/Aviato/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "/home/john/.nuget/NuGet/NuGet.Config"
@@ -43,6 +43,12 @@
       "frameworks": {
         "net9.0": {
           "targetAlias": "net9.0",
+          "dependencies": {
+            "AspNet.Security.OAuth.Spotify": {
+              "target": "Package",
+              "version": "[9.4.0, )"
+            }
+          },
           "imports": [
             "net461",
             "net462",

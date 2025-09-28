@@ -1,11 +1,46 @@
 {
   "version": 3,
   "targets": {
-    "net9.0": {}
+    "net9.0": {
+      "AspNet.Security.OAuth.Spotify/9.4.0": {
+        "type": "package",
+        "compile": {
+          "lib/net9.0/AspNet.Security.OAuth.Spotify.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net9.0/AspNet.Security.OAuth.Spotify.dll": {
+            "related": ".xml"
+          }
+        },
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ]
+      }
+    }
   },
-  "libraries": {},
+  "libraries": {
+    "AspNet.Security.OAuth.Spotify/9.4.0": {
+      "sha512": "NbK17/lyjOm41bDNGcyfr/AKPU0grphH4QDRRjr3/lVl2ispZiLwi6dRwzv00LtmLxlCNtqBop3wVA8n3YmPFQ==",
+      "type": "package",
+      "path": "aspnet.security.oauth.spotify/9.4.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "README.md",
+        "aspnet.security.oauth.spotify.9.4.0.nupkg.sha512",
+        "aspnet.security.oauth.spotify.nuspec",
+        "lib/net9.0/AspNet.Security.OAuth.Spotify.dll",
+        "lib/net9.0/AspNet.Security.OAuth.Spotify.xml"
+      ]
+    }
+  },
   "projectFileDependencyGroups": {
-    "net9.0": []
+    "net9.0": [
+      "AspNet.Security.OAuth.Spotify >= 9.4.0"
+    ]
   },
   "packageFolders": {
     "/home/john/.nuget/packages/": {}
@@ -13,11 +48,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/home/john/Documents/Aviato/Aviato/Aviato.csproj",
+      "projectUniqueName": "/home/john/Documents/Code/Aviato/Aviato.csproj",
       "projectName": "Aviato",
-      "projectPath": "/home/john/Documents/Aviato/Aviato/Aviato.csproj",
+      "projectPath": "/home/john/Documents/Code/Aviato/Aviato.csproj",
       "packagesPath": "/home/john/.nuget/packages/",
-      "outputPath": "/home/john/Documents/Aviato/Aviato/obj/",
+      "outputPath": "/home/john/Documents/Code/Aviato/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "/home/john/.nuget/NuGet/NuGet.Config"
@@ -49,6 +84,12 @@
     "frameworks": {
       "net9.0": {
         "targetAlias": "net9.0",
+        "dependencies": {
+          "AspNet.Security.OAuth.Spotify": {
+            "target": "Package",
+            "version": "[9.4.0, )"
+          }
+        },
         "imports": [
           "net461",
           "net462",
