@@ -193,3 +193,6 @@
 /home/john/Documents/Code/Aviato/obj/Debug/net9.0/Aviato.pdb
 /home/john/Documents/Code/Aviato/obj/Debug/net9.0/Aviato.genruntimeconfig.cache
 /home/john/Documents/Code/Aviato/obj/Debug/net9.0/ref/Aviato.dll
+/home/john/Documents/Code/Aviato/bin/Debug/net9.0/AspNet.Security.OAuth.Spotify.dll
+/home/john/Documents/Code/Aviato/obj/Debug/net9.0/Aviato.csproj.AssemblyReference.cache
+/home/john/Documents/Code/Aviato/obj/Debug/net9.0/Aviato.csproj.Up2Date
