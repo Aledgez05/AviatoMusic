@@ -14,20 +14,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
 var builder = WebApplication.CreateBuilder(args);
-
-// --- Load .env (optional) and merge into environment variables ---
-// You can create a `.env` file in the project root with keys like:
-// Authentication__Spotify__ClientId=your-client-id
-// Authentication__Spotify__ClientSecret=your-client-secret
-//
-// Example .env (do NOT commit to source control):
-// Authentication__Spotify__ClientId="your-client-id"
-// Authentication__Spotify__ClientSecret="your-client-secret"
-//
-// Add `.env` to your .gitignore (example):
-// .env
-//
-// Simple .env loader: parses KEY=VALUE, supports quoted values and ignores comments/empty lines.
 try
 {
     var envPath = System.IO.Path.Combine(builder.Environment.ContentRootPath, ".env");
@@ -44,22 +30,20 @@ try
             var key = line.Substring(0, idx).Trim();
             var val = line.Substring(idx + 1).Trim();
 
-            // Remove surrounding single/double quotes if present
+
             if (val.Length >= 2 &&
                 ((val.StartsWith("\"") && val.EndsWith("\"")) || (val.StartsWith("'") && val.EndsWith("'"))))
             {
                 val = val.Substring(1, val.Length - 2);
             }
 
-            // Set as environment variable. For hierarchical config keys use __ (double underscore),
-            // e.g. Authentication__Spotify__ClientId
             try
             {
                 Environment.SetEnvironmentVariable(key, val);
             }
             catch
             {
-                // ignore any failure to set environment variables
+
             }
         }
 
@@ -67,7 +51,7 @@ try
     }
     else
     {
-        // It's fine if .env doesn't exist; fall back to configuration / environment variables.
+
         Console.WriteLine(".env not found; skipping .env loading");
     }
 }
@@ -80,26 +64,18 @@ catch (Exception ex)
 const string spotifyScheme = "Spotify";
 const string callbackPath = "/signin-spotify"; // must match Spotify dashboard redirect exactly
 
-// --- Read credentials early and validate ---
-// Prefer environment variables (including values just set from .env) and fall back to configuration sources.
+
 var clientId = Environment.GetEnvironmentVariable("Authentication__Spotify__ClientId") ?? builder.Configuration["Authentication:Spotify:ClientId"];
 var clientSecret = Environment.GetEnvironmentVariable("Authentication__Spotify__ClientSecret") ?? builder.Configuration["Authentication:Spotify:ClientSecret"];
 
 if (string.IsNullOrWhiteSpace(clientId) || string.IsNullOrWhiteSpace(clientSecret))
 {
-    // Fail fast with a clear error so developer knows what to set
+
     var msg = @"Spotify ClientId/ClientSecret are not configured.
 Provide them in appsettings.json under 'Authentication:Spotify' or via environment variables:
   Authentication__Spotify__ClientId
   Authentication__Spotify__ClientSecret
 
-Example appsettings.json entry:
-  ""Authentication"": {
-    ""Spotify"": {
-      ""ClientId"": ""YOUR_CLIENT_ID"",
-      ""ClientSecret"": ""YOUR_CLIENT_SECRET""
-    }
-  }
 
 IMPORTANT: Also register the exact redirect URI(s) in the Spotify Dashboard, for example:
   https://127.0.0.1:5234" + callbackPath + @"
@@ -151,7 +127,7 @@ builder.Services.AddAuthentication(options =>
     options.ClaimActions.MapJsonKey("urn:spotify:profile", "uri");
     options.ClaimActions.MapJsonKey("urn:spotify:country", "country");
 
-    // Defensive: ensure Backchannel exists before configuring it
+
     if (options.Backchannel == null)
     {
         options.Backchannel = new HttpClient
