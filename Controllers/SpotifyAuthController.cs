@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using Aviato.Models;
 
 namespace Aviato.Controllers
 {
@@ -38,10 +39,7 @@ namespace Aviato.Controllers
             return Challenge(props, "Spotify");
         }
 
-        /// <summary>
-        /// Protected endpoint that fetches the user's top track using the saved access token.
-        /// Returns simple text content. You can change this to render a view if desired.
-        /// </summary>
+
         [Authorize]
         [HttpGet]
         public async Task<IActionResult> TopSong()
@@ -52,7 +50,9 @@ namespace Aviato.Controllers
                 if (string.IsNullOrEmpty(accessToken))
                 {
                     _logger.LogWarning("Access token was not found in the authentication session.");
-                    return Unauthorized("No access token available. Please log in with Spotify.");
+                    // Redirect to login so the user can authenticate; preserve returnUrl to come back here.
+                    var returnUrl = Url.Action("TopSong", "SpotifyAuth") ?? "/";
+                    return RedirectToAction("Login", "SpotifyAuth", new { returnUrl });
                 }
 
                 var client = _httpClientFactory.CreateClient();
@@ -65,7 +65,7 @@ namespace Aviato.Controllers
                 if (!response.IsSuccessStatusCode)
                 {
                     _logger.LogWarning("Spotify API returned non-success status {StatusCode}: {Body}", response.StatusCode, body);
-                    return StatusCode((int)response.StatusCode, body);
+                    return View("TopSong", new Aviato.Models.TopSongViewModel { ErrorMessage = $"Spotify API returned {(int)response.StatusCode}" });
                 }
 
                 using var doc = JsonDocument.Parse(body);
@@ -87,21 +87,32 @@ namespace Aviato.Controllers
                         spotifyUrl = spotify.GetString();
                     }
 
-                    var result = $"Top song: {name} — {artistStr}";
-                    if (!string.IsNullOrEmpty(spotifyUrl))
+                    string? coverUrl = null;
+                    if (first.TryGetProperty("album", out var album) && album.TryGetProperty("images", out var images) && images.ValueKind == System.Text.Json.JsonValueKind.Array && images.GetArrayLength() > 0)
                     {
-                        result += $"\n{spotifyUrl}";
+                        // Choose the first/primary image if available
+                        coverUrl = images[0].GetProperty("url").GetString();
                     }
 
-                    return Content(result);
+                    var model = new Aviato.Models.TopSongViewModel
+                    {
+                        Name = name,
+                        Artists = artists,
+                        ArtistDisplay = artistStr,
+                        SpotifyUrl = spotifyUrl,
+                        CoverImageUrl = coverUrl
+                    };
+
+                    // Render a Razor view named TopSong (Views/SpotifyAuth/TopSong.cshtml) with the model
+                    return View("TopSong", model);
                 }
 
-                return Content("No top tracks found for this user.");
+                return View("TopSong", new Aviato.Models.TopSongViewModel { ErrorMessage = "No top tracks found for this user." });
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error while fetching top song from Spotify.");
-                return StatusCode(500, "An error occurred while fetching top song.");
+                return View("TopSong", new Aviato.Models.TopSongViewModel { ErrorMessage = "An error occurred while fetching top song." });
             }
         }
 

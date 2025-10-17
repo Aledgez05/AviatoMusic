@@ -15,13 +15,75 @@ using Microsoft.Extensions.Hosting;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// --- Load .env (optional) and merge into environment variables ---
+// You can create a `.env` file in the project root with keys like:
+// Authentication__Spotify__ClientId=your-client-id
+// Authentication__Spotify__ClientSecret=your-client-secret
+//
+// Example .env (do NOT commit to source control):
+// Authentication__Spotify__ClientId="your-client-id"
+// Authentication__Spotify__ClientSecret="your-client-secret"
+//
+// Add `.env` to your .gitignore (example):
+// .env
+//
+// Simple .env loader: parses KEY=VALUE, supports quoted values and ignores comments/empty lines.
+try
+{
+    var envPath = System.IO.Path.Combine(builder.Environment.ContentRootPath, ".env");
+    if (System.IO.File.Exists(envPath))
+    {
+        foreach (var raw in System.IO.File.ReadAllLines(envPath))
+        {
+            var line = raw?.Trim();
+            if (string.IsNullOrEmpty(line) || line.StartsWith("#")) continue;
+
+            var idx = line.IndexOf('=');
+            if (idx <= 0) continue;
+
+            var key = line.Substring(0, idx).Trim();
+            var val = line.Substring(idx + 1).Trim();
+
+            // Remove surrounding single/double quotes if present
+            if (val.Length >= 2 &&
+                ((val.StartsWith("\"") && val.EndsWith("\"")) || (val.StartsWith("'") && val.EndsWith("'"))))
+            {
+                val = val.Substring(1, val.Length - 2);
+            }
+
+            // Set as environment variable. For hierarchical config keys use __ (double underscore),
+            // e.g. Authentication__Spotify__ClientId
+            try
+            {
+                Environment.SetEnvironmentVariable(key, val);
+            }
+            catch
+            {
+                // ignore any failure to set environment variables
+            }
+        }
+
+        Console.WriteLine($".env loaded from {envPath}");
+    }
+    else
+    {
+        // It's fine if .env doesn't exist; fall back to configuration / environment variables.
+        Console.WriteLine(".env not found; skipping .env loading");
+    }
+}
+catch (Exception ex)
+{
+    Console.WriteLine("Failed to load .env file: " + ex.Message);
+}
+
 // --- Configuration / constants ---
 const string spotifyScheme = "Spotify";
 const string callbackPath = "/signin-spotify"; // must match Spotify dashboard redirect exactly
 
 // --- Read credentials early and validate ---
-var clientId = builder.Configuration["Authentication:Spotify:ClientId"];
-var clientSecret = builder.Configuration["Authentication:Spotify:ClientSecret"];
+// Prefer environment variables (including values just set from .env) and fall back to configuration sources.
+var clientId = Environment.GetEnvironmentVariable("Authentication__Spotify__ClientId") ?? builder.Configuration["Authentication:Spotify:ClientId"];
+var clientSecret = Environment.GetEnvironmentVariable("Authentication__Spotify__ClientSecret") ?? builder.Configuration["Authentication:Spotify:ClientSecret"];
 
 if (string.IsNullOrWhiteSpace(clientId) || string.IsNullOrWhiteSpace(clientSecret))
 {
@@ -40,8 +102,8 @@ Example appsettings.json entry:
   }
 
 IMPORTANT: Also register the exact redirect URI(s) in the Spotify Dashboard, for example:
-  https://localhost:5234" + callbackPath + @"
-  https://localhost:7260" + callbackPath + @"
+  https://127.0.0.1:5234" + callbackPath + @"
+  https://127.0.0.1:7260" + callbackPath + @"
 
 See Spotify Developer Dashboard => Edit Settings => Redirect URIs.
 ";
@@ -196,16 +258,11 @@ app.Lifetime.ApplicationStarted.Register(() =>
         {
             // Fallback hints (common development ports)
             Console.WriteLine("No server addresses detected at startup. Common local addresses you may need to register:");
-            Console.WriteLine($"  https://localhost:5234{callbackPath}");
-            Console.WriteLine($"  https://localhost:7260{callbackPath}");
-            Console.WriteLine($"  http://localhost:5234{callbackPath}");
+            Console.WriteLine($"  https://127.0.0.1:5234{callbackPath}");
+            Console.WriteLine($"  https://127.0.0.1:7260{callbackPath}");
+            Console.WriteLine($"  http://127.0.0.1:5234{callbackPath}");
         }
 
-        Console.WriteLine();
-        Console.WriteLine("Make sure the redirect URI registered in Spotify Dashboard matches EXACTLY (scheme, host, port, path).");
-        Console.WriteLine("If you change ports or use a proxy (ngrok), register the external URL you use in the browser.");
-        Console.WriteLine("==========================================");
-        Console.WriteLine();
     }
     catch (Exception ex)
     {
