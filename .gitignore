@@ -1,7 +1,7 @@
 ## --- Build artifacts
 
 .env
-bin/
+bin/debug/
 obj/
 [Bb]uild/
 [Ll]ogs/
@@ -19,3 +19,5 @@ secrets.json
 .env
 .env.*
 secrets.json
+appsettings.json
+appsettings.Development.json

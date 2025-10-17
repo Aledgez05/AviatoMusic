@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <PackageReference Include="AspNet.Security.OAuth.Spotify" Version="9.4.0" />
+    <PackageReference Include="SpotifyAPI.Web" Version="7.2.1" />
   </ItemGroup>
 
 </Project>
