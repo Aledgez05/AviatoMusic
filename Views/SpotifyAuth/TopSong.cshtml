@@ -1,0 +1,101 @@
+@model Aviato.Models.TopSongViewModel
+@{
+    ViewData["Title"] = "Your Top Song";
+}
+
+<div class="container py-4">
+    <div class="row">
+        <div class="col-md-10 offset-md-1">
+            <h1 class="mb-3">@ViewData["Title"]</h1>
+
+            @if (!string.IsNullOrEmpty(Model?.ErrorMessage))
+            {
+                <div class="alert alert-warning" role="alert">
+                    <strong>Notice:</strong> @Model.ErrorMessage
+                </div>
+            }
+
+            @if (Model != null && Model.HasSong)
+            {
+                <div class="card mb-4 shadow-sm">
+                    <div class="row g-0">
+                        <div class="col-md-4 d-flex align-items-center justify-content-center p-3">
+                            @if (!string.IsNullOrEmpty(Model.CoverImageUrl))
+                            {
+                                <img src="@Model.CoverImageUrl" alt="Album cover for @Model.Name" class="img-fluid rounded" style="max-height:280px;" />
+                            }
+                            else
+                            {
+                                <div class="bg-light border rounded d-flex align-items-center justify-content-center" style="width:100%;height:200px;">
+                                    <span class="text-muted">No cover available</span>
+                                </div>
+                            }
+                        </div>
+                        <div class="col-md-8">
+                            <div class="card-body">
+                                <h2 class="card-title">@Model.Name</h2>
+                                <p class="card-text text-muted mb-2">@Model.GetArtistDisplay()</p>
+
+                                @if (!string.IsNullOrEmpty(Model.SpotifyUrl))
+                                {
+                                    <p>
+                                        <a class="btn btn-success btn-sm" href="@Model.SpotifyUrl" target="_blank" rel="noopener noreferrer">
+                                            Open in Spotify
+                                        </a>
+                                    </p>
+                                }
+
+                                <hr />
+
+                                <div class="d-flex gap-2">
+                                    <form asp-controller="SpotifyAuth" asp-action="Logout" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-outline-secondary btn-sm">Sign out</button>
+                                    </form>
+
+                                    <a asp-controller="SpotifyAuth" asp-action="TopSong" class="btn btn-outline-primary btn-sm">Refresh</a>
+
+                                    <a asp-controller="Home" asp-action="Index" class="btn btn-link btn-sm">Back to home</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Why this track?</h5>
+                        <p class="card-text text-muted">
+                            This is one of your most-played tracks recently according to Spotify's "Top tracks" endpoint.
+                            Data is fetched using the access token stored in your session. If the result looks unexpected,
+                            try refreshing or signing out and signing back in.
+                        </p>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h4 class="card-title">No top track available</h4>
+                        <p class="card-text text-muted">
+                            We couldn't find a top track for your account. Make sure you've granted permission to read your top tracks.
+                        </p>
+
+                        <div class="d-flex justify-content-center gap-2">
+                            <a asp-controller="SpotifyAuth" asp-action="Login" asp-route-returnUrl="@Url.Action("TopSong","SpotifyAuth")" class="btn btn-primary">Log in with Spotify</a>
+                            <a asp-controller="Home" asp-action="Index" class="btn btn-link">Back to home</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <footer class="mt-4 text-center text-muted small">
+        <div>
+            <span>Spotify data provided by the Spotify Web API</span> ·
+            <span>Make sure you registered the redirect URI you used in the Spotify Developer Dashboard.</span>
+        </div>
+    </footer>
+</div>

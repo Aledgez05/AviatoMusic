@@ -14,5 +14,6 @@ How to run Aviato
     ```
 4. Open your web browser and go to:
     ```
-    http://localhost:5234
+    https://127.0.0.1:5234
+    https://127.0.0.1:5234/signin-spotify
     ```
