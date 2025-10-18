@@ -3,99 +3,276 @@
     ViewData["Title"] = "Your Top Song";
 }
 
-<div class="container py-4">
-    <div class="row">
-        <div class="col-md-10 offset-md-1">
-            <h1 class="mb-3">@ViewData["Title"]</h1>
+<style>
+    :root {
+        /* Primary Colors */
+        --aviato-pink: #ec4899;
+        --aviato-pink-light: #f472b6;
+        --aviato-pink-lighter: #fbbf24;
+        --aviato-rose: #fb7185;
+        
+        /* Background Colors */
+        --aviato-bg-gradient-start: #ffeef8;
+        --aviato-bg-gradient-mid: #ffe5f1;
+        --aviato-bg-gradient-end: #fce8f3;
+        --aviato-card-bg: rgba(255, 255, 255, 0.95);
+        --aviato-light-bg: #fdf2f8;
+        --aviato-lighter-bg: #fce7f3;
+        
+        /* Text Colors */
+        --aviato-text-primary: #1f2937;
+        --aviato-text-secondary: #6b7280;
+        --aviato-text-muted: #9ca3af;
+        
+        /* Purple Accent */
+        --aviato-purple: #9f7aea;
+        --aviato-purple-light: #c4b5fd;
+        
+        /* Borders & Shadows */
+        --aviato-border: rgba(236, 72, 153, 0.1);
+        --aviato-shadow: rgba(236, 72, 153, 0.15);
+        --aviato-shadow-hover: rgba(236, 72, 153, 0.25);
+    }
 
-            @if (!string.IsNullOrEmpty(Model?.ErrorMessage))
-            {
-                <div class="alert alert-warning" role="alert">
-                    <strong>Notice:</strong> @Model.ErrorMessage
-                </div>
-            }
+    .aviato-page {
+        min-height: 100vh;
+        background: linear-gradient(135deg, var(--aviato-bg-gradient-start) 0%, var(--aviato-bg-gradient-mid) 50%, var(--aviato-bg-gradient-end) 100%);
+        padding: 2rem 0;
+    }
 
-            @if (Model != null && Model.HasSong)
-            {
-                <div class="card mb-4 shadow-sm">
-                    <div class="row g-0">
-                        <div class="col-md-4 d-flex align-items-center justify-content-center p-3">
-                            @if (!string.IsNullOrEmpty(Model.CoverImageUrl))
-                            {
-                                <img src="@Model.CoverImageUrl" alt="Album cover for @Model.Name" class="img-fluid rounded" style="max-height:280px;" />
-                            }
-                            else
-                            {
-                                <div class="bg-light border rounded d-flex align-items-center justify-content-center" style="width:100%;height:200px;">
-                                    <span class="text-muted">No cover available</span>
-                                </div>
-                            }
-                        </div>
-                        <div class="col-md-8">
-                            <div class="card-body">
-                                <h2 class="card-title">@Model.Name</h2>
-                                <p class="card-text text-muted mb-2">@Model.GetArtistDisplay()</p>
+    .aviato-card {
+        background: var(--aviato-card-bg);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        border: 1px solid var(--aviato-border);
+        box-shadow: 0 10px 40px var(--aviato-shadow);
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
 
-                                @if (!string.IsNullOrEmpty(Model.SpotifyUrl))
+    .aviato-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 15px 50px var(--aviato-shadow-hover);
+    }
+
+    .aviato-title {
+        color: var(--aviato-pink);
+        font-weight: 700;
+        margin-bottom: 2rem;
+        background: linear-gradient(135deg, var(--aviato-pink) 0%, var(--aviato-pink-light) 50%, var(--aviato-rose) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .aviato-song-title {
+        color: var(--aviato-text-primary);
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .aviato-artist {
+        color: var(--aviato-purple);
+        font-size: 1.1rem;
+    }
+
+    .aviato-alert {
+        background: linear-gradient(135deg, var(--aviato-light-bg) 0%, var(--aviato-lighter-bg) 100%);
+        border-left: 4px solid var(--aviato-pink);
+        border-radius: 12px;
+        padding: 1rem 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .aviato-album-cover {
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+    }
+
+    .aviato-album-cover:hover {
+        transform: scale(1.05);
+    }
+
+    .btn-aviato-primary {
+        background: linear-gradient(135deg, var(--aviato-pink) 0%, var(--aviato-pink-light) 100%);
+        border: none;
+        color: white;
+        padding: 0.5rem 1.5rem;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px var(--aviato-shadow);
+    }
+
+    .btn-aviato-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px var(--aviato-shadow-hover);
+        color: white;
+    }
+
+    .btn-aviato-outline {
+        border: 2px solid var(--aviato-pink);
+        color: var(--aviato-pink);
+        background: transparent;
+        padding: 0.5rem 1.5rem;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-aviato-outline:hover {
+        background: var(--aviato-pink);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .btn-aviato-secondary {
+        background: var(--aviato-light-bg);
+        border: 1px solid var(--aviato-border);
+        color: var(--aviato-text-secondary);
+        padding: 0.5rem 1.5rem;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-aviato-secondary:hover {
+        background: var(--aviato-lighter-bg);
+        color: var(--aviato-pink);
+        border-color: var(--aviato-pink);
+    }
+
+    .aviato-info-card {
+        background: linear-gradient(135deg, var(--aviato-light-bg) 0%, var(--aviato-lighter-bg) 100%);
+        border: 1px solid var(--aviato-border);
+        border-radius: 16px;
+        padding: 1.5rem;
+    }
+
+    .aviato-info-title {
+        color: var(--aviato-pink);
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+    }
+
+    .aviato-footer {
+        color: var(--aviato-text-muted);
+        font-size: 0.875rem;
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--aviato-border);
+    }
+
+    .aviato-no-cover {
+        background: var(--aviato-light-bg);
+        border: 2px dashed var(--aviato-border);
+        border-radius: 16px;
+        color: var(--aviato-text-muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 200px;
+    }
+
+    hr {
+        border-color: var(--aviato-border);
+        opacity: 0.5;
+    }
+</style>
+
+<div class="aviato-page">
+    <div class="container py-4">
+        <div class="row">
+            <div class="col-md-10 offset-md-1">
+                <h1 class="aviato-title mb-3">@ViewData["Title"]</h1>
+
+                @if (!string.IsNullOrEmpty(Model?.ErrorMessage))
+                {
+                    <div class="aviato-alert" role="alert">
+                        <strong style="color: var(--aviato-pink);">Notice:</strong> 
+                        <span style="color: var(--aviato-text-secondary);">@Model.ErrorMessage</span>
+                    </div>
+                }
+
+                @if (Model != null && Model.HasSong)
+                {
+                    <div class="aviato-card mb-4">
+                        <div class="row g-0">
+                            <div class="col-md-4 d-flex align-items-center justify-content-center p-3">
+                                @if (!string.IsNullOrEmpty(Model.CoverImageUrl))
                                 {
-                                    <p>
-                                        <a class="btn btn-success btn-sm" href="@Model.SpotifyUrl" target="_blank" rel="noopener noreferrer">
-                                            Open in Spotify
-                                        </a>
-                                    </p>
+                                    <img src="@Model.CoverImageUrl" alt="Album cover for @Model.Name" class="aviato-album-cover img-fluid" style="max-height:280px;" />
                                 }
+                                else
+                                {
+                                    <div class="aviato-no-cover" style="width:100%;">
+                                        <span>No cover available</span>
+                                    </div>
+                                }
+                            </div>
+                            <div class="col-md-8">
+                                <div class="card-body">
+                                    <h2 class="aviato-song-title">@Model.Name</h2>
+                                    <p class="aviato-artist mb-3">@Model.GetArtistDisplay()</p>
 
-                                <hr />
+                                    @if (!string.IsNullOrEmpty(Model.SpotifyUrl))
+                                    {
+                                        <p>
+                                            <a class="btn-aviato-primary btn btn-sm" href="@Model.SpotifyUrl" target="_blank" rel="noopener noreferrer">
+                                                🎵 Open in Spotify
+                                            </a>
+                                        </p>
+                                    }
 
-                                <div class="d-flex gap-2">
-                                    <form asp-controller="SpotifyAuth" asp-action="Logout" method="post" class="d-inline">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" class="btn btn-outline-secondary btn-sm">Sign out</button>
-                                    </form>
+                                    <hr />
 
-                                    <a asp-controller="SpotifyAuth" asp-action="TopSong" class="btn btn-outline-primary btn-sm">Refresh</a>
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        <form asp-controller="SpotifyAuth" asp-action="Logout" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn-aviato-secondary btn btn-sm">Sign out</button>
+                                        </form>
 
-                                    <a asp-controller="Home" asp-action="Index" class="btn btn-link btn-sm">Back to home</a>
+                                        <a asp-controller="SpotifyAuth" asp-action="TopSong" class="btn-aviato-outline btn btn-sm">Refresh</a>
+
+                                        <a asp-controller="Home" asp-action="Index" class="btn btn-link btn-sm" style="color: var(--aviato-purple);">Back to home</a>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="card mb-3">
-                    <div class="card-body">
-                        <h5 class="card-title">Why this track?</h5>
-                        <p class="card-text text-muted">
+                    <div class="aviato-info-card mb-3">
+                        <h5 class="aviato-info-title">Why this track?</h5>
+                        <p class="mb-0" style="color: var(--aviato-text-secondary);">
                             This is one of your most-played tracks recently according to Spotify's "Top tracks" endpoint.
                             Data is fetched using the access token stored in your session. If the result looks unexpected,
                             try refreshing or signing out and signing back in.
                         </p>
                     </div>
-                </div>
-            }
-            else
-            {
-                <div class="card">
-                    <div class="card-body text-center">
-                        <h4 class="card-title">No top track available</h4>
-                        <p class="card-text text-muted">
-                            We couldn't find a top track for your account. Make sure you've granted permission to read your top tracks.
-                        </p>
+                }
+                else
+                {
+                    <div class="aviato-card">
+                        <div class="card-body text-center py-5">
+                            <h4 class="aviato-song-title">No top track available</h4>
+                            <p style="color: var(--aviato-text-secondary);" class="mb-4">
+                                We couldn't find a top track for your account. Make sure you've granted permission to read your top tracks.
+                            </p>
 
-                        <div class="d-flex justify-content-center gap-2">
-                            <a asp-controller="SpotifyAuth" asp-action="Login" asp-route-returnUrl="@Url.Action("TopSong","SpotifyAuth")" class="btn btn-primary">Log in with Spotify</a>
-                            <a asp-controller="Home" asp-action="Index" class="btn btn-link">Back to home</a>
+                            <div class="d-flex justify-content-center gap-2 flex-wrap">
+                                <a asp-controller="SpotifyAuth" asp-action="Login" asp-route-returnUrl="@Url.Action("TopSong","SpotifyAuth")" class="btn-aviato-primary btn">Log in with Spotify</a>
+                                <a asp-controller="Home" asp-action="Index" class="btn-aviato-outline btn">Back to home</a>
+                            </div>
                         </div>
                     </div>
-                </div>
-            }
+                }
+            </div>
         </div>
-    </div>
 
-    <footer class="mt-4 text-center text-muted small">
-        <div>
-            <span>Spotify data provided by the Spotify Web API</span> ·
-            <span>Make sure you registered the redirect URI you used in the Spotify Developer Dashboard.</span>
-        </div>
-    </footer>
+        <footer class="aviato-footer text-center">
+            <div>
+                <span>Spotify data provided by the Spotify Web API</span> ·
+            </div>
+        </footer>
+    </div>
 </div>
