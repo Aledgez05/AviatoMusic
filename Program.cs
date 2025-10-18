@@ -12,6 +12,8 @@ using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.EntityFrameworkCore;
+using Aviato.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 try
@@ -89,6 +91,10 @@ See Spotify Developer Dashboard => Edit Settings => Redirect URIs.
 
 // --- Services ---
 builder.Services.AddControllersWithViews();
+// Configure EF Core with SQLite
+// Usa Entity Framework con una base de datos SQLite llamada spotifydata.db en la raíz del proyecto
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlite("Data Source=spotifydata.db"));
 
 // Register a named HttpClient for Spotify API calls (can be used by controllers/services)
 builder.Services.AddHttpClient("spotify", client =>
