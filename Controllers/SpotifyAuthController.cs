@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Aviato.Models;
+using Aviato.Data;
 
 namespace Aviato.Controllers
 {
@@ -17,12 +18,16 @@ namespace Aviato.Controllers
     {
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly ILogger<SpotifyAuthController> _logger;
+        private readonly AppDbContext _context;
 
-        public SpotifyAuthController(IHttpClientFactory httpClientFactory, ILogger<SpotifyAuthController> logger)
+
+        public SpotifyAuthController(IHttpClientFactory httpClientFactory, ILogger<SpotifyAuthController> logger, AppDbContext context)
         {
             _httpClientFactory = httpClientFactory ?? throw new ArgumentNullException(nameof(httpClientFactory));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _context = context ?? throw new ArgumentNullException(nameof(context));
         }
+
 
         /// <summary>
         /// Redirects the user to Spotify's OAuth consent screen.
@@ -102,6 +107,19 @@ namespace Aviato.Controllers
                         SpotifyUrl = spotifyUrl,
                         CoverImageUrl = coverUrl
                     };
+                    // Guardar en SQLite
+                    var record = new SongRecord
+                    {
+                        UserName = User.Identity?.Name ?? "Unknown",
+                        SongName = name,
+                        Artists = artistStr,
+                        SpotifyUrl = spotifyUrl,
+                        RetrievedAt = DateTime.UtcNow
+                    };
+
+                    _context.SongRecords.Add(record);
+                    await _context.SaveChangesAsync();
+
 
                     // Render a Razor view named TopSong (Views/SpotifyAuth/TopSong.cshtml) with the model
                     return View("TopSong", model);
