@@ -4,12 +4,15 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Threading.Tasks;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Aviato.Models;
 using Aviato.Data;
+using Aviato.Data.Models;
+using Aviato.Services.Recommendations;
 
 namespace Aviato.Controllers
 {
@@ -18,20 +21,17 @@ namespace Aviato.Controllers
     {
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly ILogger<SpotifyAuthController> _logger;
-        private readonly AppDbContext _context;
+        private readonly AppDbContext _db;
+        private readonly IRecommendationService _recommendationService;
 
-
-        public SpotifyAuthController(IHttpClientFactory httpClientFactory, ILogger<SpotifyAuthController> logger, AppDbContext context)
+        public SpotifyAuthController(IHttpClientFactory httpClientFactory, ILogger<SpotifyAuthController> logger, AppDbContext db, IRecommendationService recommendationService)
         {
             _httpClientFactory = httpClientFactory ?? throw new ArgumentNullException(nameof(httpClientFactory));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            _context = context ?? throw new ArgumentNullException(nameof(context));
+            _db = db ?? throw new ArgumentNullException(nameof(db));
+            _recommendationService = recommendationService ?? throw new ArgumentNullException(nameof(recommendationService));
         }
 
-
-        /// <summary>
-        /// Redirects the user to Spotify's OAuth consent screen.
-        /// </summary>
         [HttpGet]
         public IActionResult Login(string? returnUrl = "/")
         {
@@ -39,11 +39,8 @@ namespace Aviato.Controllers
             {
                 RedirectUri = returnUrl ?? "/"
             };
-
-            // "Spotify" is the authentication scheme configured in Program.cs
             return Challenge(props, "Spotify");
         }
-
 
         [Authorize]
         [HttpGet]
@@ -54,23 +51,21 @@ namespace Aviato.Controllers
                 var accessToken = await HttpContext.GetTokenAsync("access_token");
                 if (string.IsNullOrEmpty(accessToken))
                 {
-                    _logger.LogWarning("Access token was not found in the authentication session.");
-                    // Redirect to login so the user can authenticate; preserve returnUrl to come back here.
+                    _logger.LogWarning("Access token missing");
                     var returnUrl = Url.Action("TopSong", "SpotifyAuth") ?? "/";
                     return RedirectToAction("Login", "SpotifyAuth", new { returnUrl });
                 }
 
-                var client = _httpClientFactory.CreateClient();
+                var client = _httpClientFactory.CreateClient("spotify");
                 client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 
-                // Request user's top tracks (limit 1)
-                using var response = await client.GetAsync("https://api.spotify.com/v1/me/top/tracks?limit=1");
+                using var response = await client.GetAsync("me/top/tracks?limit=1");
                 var body = await response.Content.ReadAsStringAsync();
 
                 if (!response.IsSuccessStatusCode)
                 {
                     _logger.LogWarning("Spotify API returned non-success status {StatusCode}: {Body}", response.StatusCode, body);
-                    return View("TopSong", new Aviato.Models.TopSongViewModel { ErrorMessage = $"Spotify API returned {(int)response.StatusCode}" });
+                    return View("TopSong", new TopSongViewModel { ErrorMessage = $"Spotify API returned {(int)response.StatusCode}" });
                 }
 
                 using var doc = JsonDocument.Parse(body);
@@ -93,13 +88,12 @@ namespace Aviato.Controllers
                     }
 
                     string? coverUrl = null;
-                    if (first.TryGetProperty("album", out var album) && album.TryGetProperty("images", out var images) && images.ValueKind == System.Text.Json.JsonValueKind.Array && images.GetArrayLength() > 0)
+                    if (first.TryGetProperty("album", out var album) && album.TryGetProperty("images", out var images) && images.ValueKind == JsonValueKind.Array && images.GetArrayLength() > 0)
                     {
-                        // Choose the first/primary image if available
                         coverUrl = images[0].GetProperty("url").GetString();
                     }
 
-                    var model = new Aviato.Models.TopSongViewModel
+                    var model = new TopSongViewModel
                     {
                         Name = name,
                         Artists = artists,
@@ -107,36 +101,79 @@ namespace Aviato.Controllers
                         SpotifyUrl = spotifyUrl,
                         CoverImageUrl = coverUrl
                     };
-                    // Guardar en SQLite
-                    var record = new SongRecord
+
+                    // Load history
+                    try
                     {
-                        UserName = User.Identity?.Name ?? "Unknown",
-                        SongName = name,
-                        Artists = artistStr,
-                        SpotifyUrl = spotifyUrl,
-                        RetrievedAt = DateTime.UtcNow
-                    };
+                        var userName = User.Identity?.Name ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "(unknown)";
+                        var recent = _db.SongRecords
+                                        .Where(s => s.UserName == userName)
+                                        .OrderByDescending(s => s.RetrievedAt)
+                                        .Take(10)
+                                        .ToArray();
+                        // Store history and saved state on the strongly-typed view model so the view can
+                        // access them without relying on ViewData.
+                        model.RecentHistory = recent;
+                        model.IsSaved = recent.Any(r => string.Equals(r.SpotifyUrl, spotifyUrl, StringComparison.OrdinalIgnoreCase));
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Could not load user history from DB");
+                    }
 
-                    _context.SongRecords.Add(record);
-                    await _context.SaveChangesAsync();
+                    // Generate recommendations (best-effort)
+                    try
+                    {
+                        var recResult = await _recommendationService.RecommendAsync(User.Identity?.Name ?? string.Empty, accessToken, maxSeeds: 5, recommendationLimit: 20);
+                        // Attach the recommendation payload to the strongly-typed model so the view can render it.
+                        model.RecommendationResult = recResult;
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Failed to get recommendations.");
+                    }
 
-
-                    // Render a Razor view named TopSong (Views/SpotifyAuth/TopSong.cshtml) with the model
                     return View("TopSong", model);
                 }
 
-                return View("TopSong", new Aviato.Models.TopSongViewModel { ErrorMessage = "No top tracks found for this user." });
+                return View("TopSong", new TopSongViewModel { ErrorMessage = "No top tracks found for this user." });
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error while fetching top song from Spotify.");
-                return View("TopSong", new Aviato.Models.TopSongViewModel { ErrorMessage = "An error occurred while fetching top song." });
+                return View("TopSong", new TopSongViewModel { ErrorMessage = "An error occurred while fetching top song." });
             }
         }
 
-        /// <summary>
-        /// Signs the user out of the local application (clears the auth cookie).
-        /// </summary>
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveTopSong([FromForm] string songName, [FromForm] string artists, [FromForm] string? spotifyUrl)
+        {
+            try
+            {
+                var userName = User.Identity?.Name ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "(unknown)";
+                // Disambiguate SongRecord type (there are multiple SongRecord types in the project)
+                var record = new Aviato.Data.Models.SongRecord
+                {
+                    UserName = userName,
+                    SongName = songName ?? "(unknown)",
+                    Artists = artists ?? string.Empty,
+                    SpotifyUrl = spotifyUrl,
+                    RetrievedAt = DateTime.UtcNow
+                };
+                _db.SongRecords.Add(record);
+                await _db.SaveChangesAsync();
+                return RedirectToAction("TopSong");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to save top song to DB");
+                TempData["SaveError"] = "No se pudo guardar la canción. Intenta de nuevo.";
+                return RedirectToAction("TopSong");
+            }
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
