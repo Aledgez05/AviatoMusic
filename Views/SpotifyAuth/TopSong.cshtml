@@ -5,179 +5,41 @@
 
 <style>
     :root {
-        /* Primary Colors */
         --aviato-pink: #ec4899;
         --aviato-pink-light: #f472b6;
-        --aviato-pink-lighter: #fbbf24;
         --aviato-rose: #fb7185;
-        
-        /* Background Colors */
         --aviato-bg-gradient-start: #ffeef8;
         --aviato-bg-gradient-mid: #ffe5f1;
         --aviato-bg-gradient-end: #fce8f3;
         --aviato-card-bg: rgba(255, 255, 255, 0.95);
         --aviato-light-bg: #fdf2f8;
         --aviato-lighter-bg: #fce7f3;
-        
-        /* Text Colors */
         --aviato-text-primary: #1f2937;
         --aviato-text-secondary: #6b7280;
         --aviato-text-muted: #9ca3af;
-        
-        /* Purple Accent */
         --aviato-purple: #9f7aea;
-        --aviato-purple-light: #c4b5fd;
-        
-        /* Borders & Shadows */
         --aviato-border: rgba(236, 72, 153, 0.1);
         --aviato-shadow: rgba(236, 72, 153, 0.15);
         --aviato-shadow-hover: rgba(236, 72, 153, 0.25);
     }
 
-    .aviato-page {
-        min-height: 100vh;
-        background: linear-gradient(135deg, var(--aviato-bg-gradient-start) 0%, var(--aviato-bg-gradient-mid) 50%, var(--aviato-bg-gradient-end) 100%);
-        padding: 2rem 0;
-    }
-
-    .aviato-card {
-        background: var(--aviato-card-bg);
-        backdrop-filter: blur(10px);
-        border-radius: 20px;
-        border: 1px solid var(--aviato-border);
-        box-shadow: 0 10px 40px var(--aviato-shadow);
-        overflow: hidden;
-        transition: all 0.3s ease;
-    }
-
-    .aviato-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 15px 50px var(--aviato-shadow-hover);
-    }
-
-    .aviato-title {
-        color: var(--aviato-pink);
-        font-weight: 700;
-        margin-bottom: 2rem;
-        background: linear-gradient(135deg, var(--aviato-pink) 0%, var(--aviato-pink-light) 50%, var(--aviato-rose) 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-    }
-
-    .aviato-song-title {
-        color: var(--aviato-text-primary);
-        font-weight: 600;
-        margin-bottom: 0.5rem;
-    }
-
-    .aviato-artist {
-        color: var(--aviato-purple);
-        font-size: 1.1rem;
-    }
-
-    .aviato-alert {
-        background: linear-gradient(135deg, var(--aviato-light-bg) 0%, var(--aviato-lighter-bg) 100%);
-        border-left: 4px solid var(--aviato-pink);
-        border-radius: 12px;
-        padding: 1rem 1.5rem;
-        margin-bottom: 1.5rem;
-    }
-
-    .aviato-album-cover {
-        border-radius: 16px;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-        transition: transform 0.3s ease;
-    }
-
-    .aviato-album-cover:hover {
-        transform: scale(1.05);
-    }
-
-    .btn-aviato-primary {
-        background: linear-gradient(135deg, var(--aviato-pink) 0%, var(--aviato-pink-light) 100%);
-        border: none;
-        color: white;
-        padding: 0.5rem 1.5rem;
-        border-radius: 10px;
-        font-weight: 600;
-        transition: all 0.3s ease;
-        box-shadow: 0 4px 12px var(--aviato-shadow);
-    }
-
-    .btn-aviato-primary:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 16px var(--aviato-shadow-hover);
-        color: white;
-    }
-
-    .btn-aviato-outline {
-        border: 2px solid var(--aviato-pink);
-        color: var(--aviato-pink);
-        background: transparent;
-        padding: 0.5rem 1.5rem;
-        border-radius: 10px;
-        font-weight: 600;
-        transition: all 0.3s ease;
-    }
-
-    .btn-aviato-outline:hover {
-        background: var(--aviato-pink);
-        color: white;
-        transform: translateY(-2px);
-    }
-
-    .btn-aviato-secondary {
-        background: var(--aviato-light-bg);
-        border: 1px solid var(--aviato-border);
-        color: var(--aviato-text-secondary);
-        padding: 0.5rem 1.5rem;
-        border-radius: 10px;
-        transition: all 0.3s ease;
-    }
-
-    .btn-aviato-secondary:hover {
-        background: var(--aviato-lighter-bg);
-        color: var(--aviato-pink);
-        border-color: var(--aviato-pink);
-    }
-
-    .aviato-info-card {
-        background: linear-gradient(135deg, var(--aviato-light-bg) 0%, var(--aviato-lighter-bg) 100%);
-        border: 1px solid var(--aviato-border);
-        border-radius: 16px;
-        padding: 1.5rem;
-    }
-
-    .aviato-info-title {
-        color: var(--aviato-pink);
-        font-weight: 600;
-        margin-bottom: 0.75rem;
-    }
-
-    .aviato-footer {
-        color: var(--aviato-text-muted);
-        font-size: 0.875rem;
-        margin-top: 2rem;
-        padding-top: 1rem;
-        border-top: 1px solid var(--aviato-border);
-    }
-
-    .aviato-no-cover {
-        background: var(--aviato-light-bg);
-        border: 2px dashed var(--aviato-border);
-        border-radius: 16px;
-        color: var(--aviato-text-muted);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 200px;
-    }
-
-    hr {
-        border-color: var(--aviato-border);
-        opacity: 0.5;
-    }
+    .aviato-page { min-height:100vh; background: linear-gradient(135deg, var(--aviato-bg-gradient-start), var(--aviato-bg-gradient-mid), var(--aviato-bg-gradient-end)); padding:2rem 0; }
+    .aviato-card { background: var(--aviato-card-bg); backdrop-filter: blur(10px); border-radius:20px; border:1px solid var(--aviato-border); box-shadow:0 10px 40px var(--aviato-shadow); overflow:hidden; transition:all 0.3s ease; }
+    .aviato-card:hover { transform:translateY(-4px); box-shadow:0 15px 50px var(--aviato-shadow-hover); }
+    .aviato-title { color: var(--aviato-pink); font-weight:700; margin-bottom:2rem; background:linear-gradient(135deg,var(--aviato-pink),var(--aviato-pink-light)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .aviato-song-title { color:var(--aviato-text-primary); font-weight:600; margin-bottom:0.5rem; }
+    .aviato-artist { color:var(--aviato-purple); font-size:1.1rem; }
+    .aviato-alert { background: linear-gradient(135deg, var(--aviato-light-bg), var(--aviato-lighter-bg)); border-left:4px solid var(--aviato-pink); border-radius:12px; padding:1rem 1.5rem; margin-bottom:1.5rem; }
+    .aviato-album-cover { border-radius:16px; box-shadow:0 8px 24px rgba(0,0,0,0.1); transition:transform 0.3s ease; }
+    .aviato-album-cover:hover { transform:scale(1.05); }
+    .btn-aviato-primary { background:linear-gradient(135deg,var(--aviato-pink),var(--aviato-pink-light)); border:none; color:white; padding:0.5rem 1.5rem; border-radius:10px; font-weight:600; box-shadow:0 4px 12px var(--aviato-shadow); }
+    .btn-aviato-outline { border:2px solid var(--aviato-pink); color:var(--aviato-pink); background:transparent; padding:0.5rem 1.5rem; border-radius:10px; font-weight:600; }
+    .btn-aviato-secondary { background:var(--aviato-light-bg); border:1px solid var(--aviato-border); color:var(--aviato-text-secondary); padding:0.5rem 1.5rem; border-radius:10px; }
+    .aviato-info-card { background: linear-gradient(135deg, var(--aviato-light-bg), var(--aviato-lighter-bg)); border:1px solid var(--aviato-border); border-radius:16px; padding:1.5rem; }
+    .aviato-info-title { color:var(--aviato-pink); font-weight:600; margin-bottom:0.75rem; }
+    .aviato-footer { color:var(--aviato-text-muted); font-size:0.875rem; margin-top:2rem; padding-top:1rem; border-top:1px solid var(--aviato-border); }
+    .aviato-no-cover { background:var(--aviato-light-bg); border:2px dashed var(--aviato-border); border-radius:16px; color:var(--aviato-text-muted); display:flex; align-items:center; justify-content:center; min-height:200px; }
+    hr { border-color:var(--aviato-border); opacity:0.5; }
 </style>
 
 <div class="aviato-page">
@@ -189,7 +51,7 @@
                 @if (!string.IsNullOrEmpty(Model?.ErrorMessage))
                 {
                     <div class="aviato-alert" role="alert">
-                        <strong style="color: var(--aviato-pink);">Notice:</strong> 
+                        <strong style="color: var(--aviato-pink);">Notice:</strong>
                         <span style="color: var(--aviato-text-secondary);">@Model.ErrorMessage</span>
                     </div>
                 }
@@ -235,6 +97,17 @@
                                         <a asp-controller="SpotifyAuth" asp-action="TopSong" class="btn-aviato-outline btn btn-sm">Refresh</a>
 
                                         <a asp-controller="Home" asp-action="Index" class="btn btn-link btn-sm" style="color: var(--aviato-purple);">Back to home</a>
+
+                                        @* Save form *@
+                                        <form asp-controller="SpotifyAuth" asp-action="SaveTopSong" method="post" class="d-inline ms-2">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="songName" value="@Model.Name" />
+                                            <input type="hidden" name="artists" value='@string.Join(", ", Model.Artists ?? Array.Empty<string>())' />
+                                            <input type="hidden" name="spotifyUrl" value="@Model.SpotifyUrl" />
+                                            <button type="submit" class="btn-aviato-secondary btn btn-sm" @(Model.IsSaved ? "disabled" : "")>
+                                                @(Model.IsSaved ? "Guardada" : "Save this song")
+                                            </button>
+                                        </form>
                                     </div>
                                 </div>
                             </div>
@@ -244,11 +117,131 @@
                     <div class="aviato-info-card mb-3">
                         <h5 class="aviato-info-title">Why this track?</h5>
                         <p class="mb-0" style="color: var(--aviato-text-secondary);">
-                            This is one of your most-played tracks recently according to Spotify's "Top tracks" endpoint.
-                            Data is fetched using the access token stored in your session. If the result looks unexpected,
-                            try refreshing or signing out and signing back in.
+                            This is one of your most-played tracks recently according to Spotify's "Top tracks"
                         </p>
                     </div>
+
+                    @* Insights (if present) *@
+                    @if (Model.InsightsPackage != null)
+                    {
+                        <div class="aviato-card mb-3 p-3">
+                            <h5 class="aviato-info-title">Insights — Top 1 (this track)</h5>
+                            <p class="mb-2" style="color: var(--aviato-text-secondary);">@Model.InsightsPackage.Top1.Summary</p>
+                            <ul class="mb-0" style="color:var(--aviato-text-primary); list-style:none; padding-left:0;">
+                                @foreach (var item in Model.InsightsPackage.Top1.Insights ?? Array.Empty<string>())
+                                {
+                                    <li style="margin-bottom:0.4rem;">• @item</li>
+                                }
+                            </ul>
+                        </div>
+
+                        <div class="aviato-card mb-3 p-3">
+                            <h5 class="aviato-info-title">Insights — Top 5</h5>
+                            <p class="mb-2" style="color: var(--aviato-text-secondary);">@Model.InsightsPackage.Top5.Summary</p>
+                            <ul class="mb-0" style="color:var(--aviato-text-primary); list-style:none; padding-left:0;">
+                                @foreach (var item in Model.InsightsPackage.Top5.Insights ?? Array.Empty<string>())
+                                {
+                                    <li style="margin-bottom:0.4rem;">• @item</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                    @* Recent history *@
+                    @if (Model.RecentHistory != null && Model.RecentHistory.Length > 0)
+                    {
+                        <div class="aviato-card mb-3 p-3">
+                            <h5 class="aviato-info-title">Recent saved songs</h5>
+                            <ul class="list-unstyled mb-0">
+                                @foreach (var rec in Model.RecentHistory)
+                                {
+                                    <li class="mb-2">
+                                        <strong>@rec.SongName</strong> <span class="text-muted">— @rec.Artists</span>
+                                        @if (!string.IsNullOrEmpty(rec.SpotifyUrl))
+                                        {
+                                            <a href="@rec.SpotifyUrl" target="_blank" class="btn btn-link btn-sm">Open</a>
+                                        }
+                                        <div class="text-muted small">Saved @rec.RetrievedAt.ToLocalTime().ToString("g")</div>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                    @* Recommendations *@
+                    @if (Model.RecommendationResult != null)
+                    {
+                        <div class="aviato-card mb-3 p-3">
+                            <h5 class="aviato-info-title">Recommendations for you</h5>
+
+                            @* Show any messages Spotify or the service returned (errors, warnings, or info). *@
+                            @if (Model.RecommendationResult.Messages != null && Model.RecommendationResult.Messages.Length > 0)
+                            {
+                                <div class="text-muted small mb-2">@string.Join(" · ", Model.RecommendationResult.Messages)</div>
+                            }
+
+                            @* If the recommendation service failed, show a friendly fallback and still offer something useful. *@
+                            @if (!Model.RecommendationResult.Success)
+                            {
+                                var fallback = new[]{
+                                    new { Name = "Stay With Me", Artists = new[] { "Sam Smith" }, SpotifyUrl = "https://open.spotify.com/track/4ZtFanR9U6ndgddUvNcjcG", PreviewUrl = "" },
+                                    new { Name = "Shape of You", Artists = new[] { "Ed Sheeran" }, SpotifyUrl = "https://open.spotify.com/track/7qiZfU4dY1lWllzX7mPBI3", PreviewUrl = "" },
+                                    new { Name = "Blinding Lights", Artists = new[] { "The Weeknd" }, SpotifyUrl = "https://open.spotify.com/track/0VjIjW4GlUZAMYd2vXMi3b", PreviewUrl = "" },
+                                    new { Name = "Someone You Loved", Artists = new[] { "Lewis Capaldi" }, SpotifyUrl = "https://open.spotify.com/track/6fZkS6E0KqG0r0pH0eZ2x9", PreviewUrl = "" }
+                                };
+
+                                <div class="text-muted small mb-2">
+                                    We couldn't fetch personalized recommendations right now. Here are a few curated picks you can try while we retry:
+                                </div>
+
+                                <div class="row">
+                                    @foreach (var item in fallback)
+                                    {
+                                        <div class="col-md-6 mb-3">
+                                            <div class="d-flex gap-2 align-items-center">
+                                                <div>
+                                                    <div style="font-weight:600;">@item.Name</div>
+                                                    <div class="text-muted small">@string.Join(", ", item.Artists)</div>
+                                                    <div class="mt-1">
+                                                        <a href="@item.SpotifyUrl" target="_blank" class="btn-aviato-outline btn btn-sm">Open</a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="row">
+                                    @foreach (var item in Model.RecommendationResult.Recommendations.Take(8))
+                                    {
+                                        <div class="col-md-6 mb-3">
+                                            <div class="d-flex gap-2 align-items-center">
+                                                <div>
+                                                    <div style="font-weight:600;">@item.Name</div>
+                                                    <div class="text-muted small">@string.Join(", ", item.Artists)</div>
+                                                    @if (!string.IsNullOrEmpty(item.SpotifyUrl))
+                                                    {
+                                                        <div class="mt-1">
+                                                            <a href="@item.SpotifyUrl" target="_blank" class="btn-aviato-outline btn btn-sm">Open</a>
+                                                            @if (!string.IsNullOrEmpty(item.PreviewUrl))
+                                                            {
+                                                                <audio controls preload="none" style="height:34px;">
+                                                                    <source src="@item.PreviewUrl" type="audio/mpeg" />
+                                                                    Your browser does not support the audio element.
+                                                                </audio>
+                                                            }
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
                 }
                 else
                 {
@@ -260,7 +253,7 @@
                             </p>
 
                             <div class="d-flex justify-content-center gap-2 flex-wrap">
-                                <a asp-controller="SpotifyAuth" asp-action="Login" asp-route-returnUrl="@Url.Action("TopSong","SpotifyAuth")" class="btn-aviato-primary btn">Log in with Spotify</a>
+                                <a asp-controller="SpotifyAuth" asp-action="Login" asp-route-returnUrl='@Url.Action("TopSong","SpotifyAuth")' class="btn-aviato-primary btn">Log in with Spotify</a>
                                 <a asp-controller="Home" asp-action="Index" class="btn-aviato-outline btn">Back to home</a>
                             </div>
                         </div>
