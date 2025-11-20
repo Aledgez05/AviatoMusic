@@ -121,17 +121,8 @@ namespace Aviato.Controllers
                         _logger.LogWarning(ex, "Could not load user history from DB");
                     }
 
-                    // Generate recommendations (best-effort)
-                    try
-                    {
-                        var recResult = await _recommendationService.RecommendAsync(User.Identity?.Name ?? string.Empty, accessToken, maxSeeds: 5, recommendationLimit: 20);
-                        // Attach the recommendation payload to the strongly-typed model so the view can render it.
-                        model.RecommendationResult = recResult;
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.LogWarning(ex, "Failed to get recommendations.");
-                    }
+                    // Bloque de recomendaciones eliminado para optimizar la carga inicial.
+                    // La nueva acción GetRecommendations() se encargará de esto.
 
                     return View("TopSong", model);
                 }
@@ -142,6 +133,32 @@ namespace Aviato.Controllers
             {
                 _logger.LogError(ex, "Error while fetching top song from Spotify.");
                 return View("TopSong", new TopSongViewModel { ErrorMessage = "An error occurred while fetching top song." });
+            }
+        }
+
+        [Authorize]
+        [HttpGet] // NUEVA ACCIoN para las recomendaciones
+        public async Task<IActionResult> GetRecommendations()
+        {
+            try
+            {
+                var accessToken = await HttpContext.GetTokenAsync("access_token");
+                if (string.IsNullOrEmpty(accessToken))
+                {
+                    // Devuelve un resultado estructurado de error para el cliente.
+                    return Json(new RecommendationResult { Success = false, Messages = new[] { "Authentication token missing." } });
+                }
+
+                // Se llama al servicio de recomendación, que es la operación costosa.
+                var recResult = await _recommendationService.RecommendAsync(User.Identity?.Name ?? string.Empty, accessToken, maxSeeds: 5, recommendationLimit: 20);
+
+                // Se devuelve el resultado como JSON.
+                return Json(recResult);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while fetching recommendations from Spotify.");
+                return Json(new RecommendationResult { Success = false, Messages = new[] { "An unexpected error occurred while generating recommendations." } });
             }
         }
 

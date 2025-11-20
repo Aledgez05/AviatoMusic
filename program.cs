@@ -4,6 +4,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Security.Claims;
 using System.Text.Json;
+using dotenv.net;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OAuth;
@@ -20,27 +21,14 @@ using Aviato.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 // Optional .env loader (development convenience)
+// Optional .env loader (development convenience)
 try
 {
     var envPath = System.IO.Path.Combine(builder.Environment.ContentRootPath, ".env");
     if (System.IO.File.Exists(envPath))
     {
-        foreach (var raw in System.IO.File.ReadAllLines(envPath))
-        {
-            var line = raw?.Trim();
-            if (string.IsNullOrEmpty(line) || line.StartsWith("#")) continue;
-            var idx = line.IndexOf('=');
-            if (idx <= 0) continue;
-            var key = line.Substring(0, idx).Trim();
-            var val = line.Substring(idx + 1).Trim();
-            if (val.Length >= 2 &&
-                ((val.StartsWith("\"") && val.EndsWith("\"")) || (val.StartsWith("'") && val.EndsWith("'"))))
-            {
-                val = val.Substring(1, val.Length - 2);
-            }
-            try { Environment.SetEnvironmentVariable(key, val); } catch { }
-        }
-        Console.WriteLine($".env loaded from {envPath}");
+        DotEnv.Load(); // NUEVO: Usamos el método de carga de dotenv.net
+        Console.WriteLine($".env loaded using dotenv.net from {envPath}");
     }
     else
     {
@@ -49,7 +37,7 @@ try
 }
 catch (Exception ex)
 {
-    Console.WriteLine("Failed to load .env file: " + ex.Message);
+    Console.WriteLine("Failed to load .env file with dotenv.net: " + ex.Message);
 }
 
 // --- Configuration / constants ---
