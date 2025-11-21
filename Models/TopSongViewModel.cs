@@ -55,6 +55,10 @@ namespace Aviato.Models
         /// True when the currently-displayed top song already exists in the user's saved history.
         /// </summary>
         public bool IsSaved { get; set; } = false;
+        /// <summary>
+        /// The user's optional note/comment for the current song if it's already saved.
+        /// </summary>
+        public string? UserNote { get; set; } // <-- AGREGAR
 
         /// <summary>
         /// Optional insights package aggregated for Top1 and Top5; the view renders this if present.

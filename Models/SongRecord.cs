@@ -19,6 +19,8 @@ namespace Aviato.Models
         public string? SpotifyUrl { get; set; }
 
         public DateTime RetrievedAt { get; set; } = DateTime.UtcNow;
+
+        public string? UserNotes { get; set; } = string.Empty;
     }
 }
 
