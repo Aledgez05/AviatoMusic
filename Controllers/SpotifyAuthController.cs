@@ -114,7 +114,9 @@ namespace Aviato.Controllers
                         // Store history and saved state on the strongly-typed view model so the view can
                         // access them without relying on ViewData.
                         model.RecentHistory = recent;
-                        model.IsSaved = recent.Any(r => string.Equals(r.SpotifyUrl, spotifyUrl, StringComparison.OrdinalIgnoreCase));
+                        var existingRecord = recent.FirstOrDefault(r => string.Equals(r.SpotifyUrl, spotifyUrl, StringComparison.OrdinalIgnoreCase));
+                        model.IsSaved = existingRecord != null;
+                        model.UserNote = existingRecord?.UserNotes;
                     }
                     catch (Exception ex)
                     {
@@ -138,6 +140,7 @@ namespace Aviato.Controllers
 
         [Authorize]
         [HttpGet] // NUEVA ACCIoN para las recomendaciones
+        //[ValidateAntiForgeryToken]
         public async Task<IActionResult> GetRecommendations()
         {
             try
@@ -165,28 +168,33 @@ namespace Aviato.Controllers
         [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> SaveTopSong([FromForm] string songName, [FromForm] string artists, [FromForm] string? spotifyUrl)
+        public async Task<IActionResult> SaveTopSong([FromForm] string songName, [FromForm] string artists, [FromForm] string? spotifyUrl, [FromForm] string? userNotes)
         {
             try
             {
                 var userName = User.Identity?.Name ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "(unknown)";
-                // Disambiguate SongRecord type (there are multiple SongRecord types in the project)
+
                 var record = new Aviato.Data.Models.SongRecord
                 {
                     UserName = userName,
                     SongName = songName ?? "(unknown)",
                     Artists = artists ?? string.Empty,
                     SpotifyUrl = spotifyUrl,
-                    RetrievedAt = DateTime.UtcNow
+                    RetrievedAt = DateTime.UtcNow,
+                    UserNotes = userNotes 
                 };
+
                 _db.SongRecords.Add(record);
                 await _db.SaveChangesAsync();
+
+                //TempData["SaveSuccess"] = "Top song saved successfully!";
+
                 return RedirectToAction("TopSong");
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to save top song to DB");
-                TempData["SaveError"] = "No se pudo guardar la canción. Intenta de nuevo.";
+                TempData["SaveError"] = "No se pudo guardar la cancion. Intenta de nuevo.";
                 return RedirectToAction("TopSong");
             }
         }
@@ -197,6 +205,37 @@ namespace Aviato.Controllers
         {
             await HttpContext.SignOutAsync();
             return RedirectToAction("Index", "Home");
+        }
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveRecommendation([FromForm] string songName, [FromForm] string artists, [FromForm] string? spotifyUrl, [FromForm] string? userNotes)
+        {
+            try
+            {
+                var userName = User.Identity?.Name ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "(unknown)";
+
+                var record = new Aviato.Data.Models.SongRecord
+                {
+                    UserName = userName,
+                    SongName = songName ?? "(unknown)",
+                    Artists = artists ?? string.Empty,
+                    SpotifyUrl = spotifyUrl,
+                    RetrievedAt = DateTime.UtcNow,
+                    UserNotes = userNotes
+                };
+
+                _db.SongRecords.Add(record);
+                await _db.SaveChangesAsync();
+
+                // Retorna un JSON para ser consumido por la llamada AJAX
+                return Json(new { success = true, message = $"Successfully saved: {songName}" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to save recommended song to DB");
+                return Json(new { success = false, message = "Failed to save recommendation: An unexpected error occurred." });
+            }
         }
     }
 }

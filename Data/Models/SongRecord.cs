@@ -27,5 +27,6 @@ namespace Aviato.Data.Models
 
         [Required]
         public DateTime RetrievedAt { get; set; } = DateTime.UtcNow;
+        public string? UserNotes { get; set; }
     }
 }

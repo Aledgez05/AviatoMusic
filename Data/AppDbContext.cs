@@ -20,6 +20,7 @@ namespace Aviato.Data
                 entity.Property(e => e.Artists).IsRequired().HasMaxLength(500);
                 entity.Property(e => e.SpotifyUrl).HasMaxLength(1000).IsRequired(false);
                 entity.Property(e => e.RetrievedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+                entity.Property(e => e.UserNotes).HasMaxLength(2000).IsRequired(false);
             });
         }
     }
